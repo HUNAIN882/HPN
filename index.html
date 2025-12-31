@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>New Year Surprise 💖</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,#ff9a9e,#fad0c4);
+  overflow:hidden;
+}
+
+/* CANVAS */
+canvas{
+  position:fixed;
+  top:0;
+  left:0;
+  z-index:0;
+}
+
+/* Envelope */
+.envelope{
+  width:320px;
+  height:200px;
+  background:#ff4d6d;
+  position:relative;
+  border-radius:10px;
+  cursor:pointer;
+  box-shadow:0 20px 40px rgba(0,0,0,.3);
+  overflow:hidden;
+  z-index:2;
+}
+
+.envelope::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:#ff6f91;
+  clip-path:polygon(0 0,100% 0,50% 60%);
+}
+
+.click-text{
+  position:absolute;
+  bottom:20px;
+  width:100%;
+  text-align:center;
+  color:#fff;
+  font-weight:600;
+  letter-spacing:1px;
+  animation:pulse 1.2s infinite;
+}
+
+@keyframes pulse{
+  50%{opacity:.6;}
+}
+
+/* Card */
+.card{
+  width:280px;
+  height:360px;
+  background:#fff;
+  position:absolute;
+  top:20px;
+  left:50%;
+  transform:translateX(-50%) rotateY(180deg);
+  border-radius:20px;
+  padding:20px;
+  text-align:center;
+  box-shadow:0 20px 40px rgba(0,0,0,.3);
+  opacity:0;
+  transition:1s ease;
+  z-index:2;
+}
+
+.card.show{
+  top:250px;
+  opacity:1;
+  transform:translateX(-50%) rotateY(0deg);
+}
+
+.card h2{ color:#ff4d6d; }
+
+.heart{
+  font-size:60px;
+  animation:beat 1s infinite;
+}
+
+@keyframes beat{
+  50%{transform:scale(1.2);}
+}
+
+.card p{
+  font-size:15px;
+  color:#444;
+}
+
+button{
+  margin-top:20px;
+  padding:10px 20px;
+  border:none;
+  border-radius:20px;
+  background:#ff4d6d;
+  color:#fff;
+  cursor:pointer;
+}
+
+/* Hide envelope */
+.envelope.open{
+  transform:scale(.8);
+  opacity:0;
+  transition:.7s;
+}
+
+/* Ribbons */
+.ribbon{
+  position:absolute;
+  width:8px;
+  height:18px;
+  top:-20px;
+  animation:fall linear forwards;
+  z-index:1;
+}
+
+@keyframes fall{
+  to{
+    transform:translateY(110vh) rotate(360deg);
+    opacity:0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<!-- 🎵 SONG -->
+<audio id="bgMusic" loop>
+  <source src="song.mp3" type="audio/mpeg">
+</audio>
+
+<div class="envelope" onclick="openEnvelope()" id="envelope">
+  <div class="click-text">💌 CLICK HERE 💌</div>
+</div>
+
+<div class="card" id="card">
+  <h2 id="title">Happy New Year My Queen ❤️</h2>
+  <div class="heart">💖</div>
+  <p id="msg">
+    Tum meri zindagi ka sabse pyara hissa ho 💕  
+    Tum meri dua bhi ho aur meri wajah-e-muskurahat bhi,  
+    hamesha mere dil ki queen raho 👑❤️
+  </p>
+  <button onclick="nextMsg()">Next 💌</button>
+</div>
+
+<script>
+/* FIREWORKS */
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+window.onresize = () => {
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+};
+
+function firework(){
+  const x = Math.random()*canvas.width;
+  const y = Math.random()*canvas.height/2;
+  for(let i=0;i<30;i++){
+    ctx.beginPath();
+    ctx.arc(x,y,2,0,Math.PI*2);
+    ctx.fillStyle = `hsl(${Math.random()*360},100%,60%)`;
+    ctx.fill();
+  }
+}
+
+setInterval(()=>{
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  firework();
+},700);
+
+/* RIBBONS */
+function createRibbon(){
+  const r = document.createElement("div");
+  r.className="ribbon";
+  r.style.left=Math.random()*100+"%";
+  r.style.background=`hsl(${Math.random()*360},100%,60%)`;
+  r.style.animationDuration=2+Math.random()*3+"s";
+  document.body.appendChild(r);
+  setTimeout(()=>r.remove(),5000);
+}
+setInterval(createRibbon,300);
+
+/* CARD LOGIC */
+let i=0;
+const messages=[
+  {title:"Happy New Year Queen ❤️",msg:"Is naye saal mein bhi tum hi meri duniya ho 💕"},
+  {title:"Happy New Year Queen 😘",msg:"Tumhari muskurahat meri sabse badi khushi hai 💖"},
+  {title:"Happy New Year Queen 👑",msg:"Tum meri zindagi ki sabse khoobsurat kahani ho ❤️"}
+];
+
+const music = document.getElementById("bgMusic");
+music.volume = 0.5;
+
+function openEnvelope(){
+  envelope.classList.add("open");
+  card.classList.add("show");
+  music.play(); // 🎵 START SONG
+}
+
+function nextMsg(){
+  i=(i+1)%messages.length;
+  title.innerText=messages[i].title;
+  msg.innerText=messages[i].msg;
+}
+</script>
+
+</body>
+</html>
